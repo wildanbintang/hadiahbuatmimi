@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kado Untuk Mimi 💗</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#ff8fbe,#ffc9df 48%,#ffeaf3);
+  display:flex;align-items:center;justify-content:center;color:#75234b;
+  overflow-x:hidden;
+}
+body:before,body:after{
+  content:"♡  ✦  ♡  ✦  ♡";position:fixed;font-size:28px;
+  color:#fff;opacity:.55;letter-spacing:18px;z-index:0;
+}
+body:before{top:5%;left:3%}
+body:after{bottom:5%;right:3%;transform:rotate(180deg)}
+.screen{display:none;width:100%;padding:24px;position:relative;z-index:1}
+.screen.active{display:flex;justify-content:center;align-items:center}
+.card{
+  width:min(430px,100%);background:rgba(255,255,255,.96);
+  border:3px solid #f5a7ca;border-radius:34px;padding:30px 24px;
+  text-align:center;box-shadow:0 20px 60px rgba(160,35,92,.25);
+  position:relative;overflow:hidden;
+}
+.card:before{content:"✦";position:absolute;top:14px;left:18px;color:#f08ab8;font-size:25px}
+.card:after{content:"♡";position:absolute;bottom:12px;right:20px;color:#f08ab8;font-size:28px}
+.small{font-weight:800;color:#d6337b;letter-spacing:1px}
+h1{color:#ce3277;font-size:30px;margin:12px 0}
+.hint{line-height:1.6;color:#85536c}
+.gift-btn{
+  border:0;background:linear-gradient(145deg,#fff0f7,#ffd3e7);
+  width:180px;height:180px;border-radius:50%;font-size:105px;
+  cursor:pointer;box-shadow:0 12px 30px #d83f8440;
+  transition:.2s;margin:18px auto;
+}
+.gift-btn:hover{transform:scale(1.06) rotate(-2deg)}
+.gift-btn:active{transform:scale(.94)}
+.emoji{font-size:58px}
+input{
+ width:100%;padding:16px;margin:7px 0;border:2px solid #ef9fc5;
+ border-radius:17px;font-size:16px;outline:none;background:#fffafd;
+}
+.main-btn{
+ width:100%;border:0;border-radius:17px;padding:16px;margin-top:10px;
+ background:linear-gradient(90deg,#e3438c,#f064a5);color:#fff;
+ font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px #df4d9238;
+}
+.error{color:#d82d61;min-height:18px;font-size:14px}
+.choices{display:grid;gap:14px;margin-top:20px}
+.choice{
+ width:100%;border:2px solid #f0a4c9;background:linear-gradient(90deg,#fff4f9,#ffe5f1);
+ border-radius:20px;padding:18px 16px;color:#7a2850;font-size:18px;
+ font-weight:800;text-align:left;cursor:pointer;transition:.2s;
+}
+.choice:hover{transform:translateY(-2px);border-color:#df4b91;box-shadow:0 8px 20px #d83f8430}
+.choice span{font-size:28px;margin-right:8px}
+.big{font-size:70px}
+.tiny{font-size:12px;color:#a2768c;line-height:1.5}
+.confetti{font-size:22px;letter-spacing:10px;color:#e85b99;margin:10px}
+</style>
+
+<style>
+.heart-burst {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 9999;
+}
+.burst-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 22px;
+  transform: translate(-50%, -50%);
+  animation: heartFly 1.15s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes heartFly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.3) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.15) rotate(var(--r));
+  }
+}
+</style>
+
+</head>
+<body>
+
+<section id="giftScreen" class="screen active">
+ <div class="card">
+   <div class="confetti">✦ ♡ ✦</div>
+   <div class="small">ADA KADO BUAT MIMI 💗</div>
+   <button class="gift-btn" id="giftBtn" onclick="heartBurst()">🎁</button>
+   <h1>Tekan kadonya</h1>
+   <p class="hint">Ada kejutan kecil khusus buat Mimi ✨</p>
+   <div class="confetti">♡ ✦ ♡</div>
+ </div>
+</section>
+
+<section id="formScreen" class="screen">
+ <div class="card">
+   <div class="emoji">💌</div>
+   <h1>Sebelum dibuka...</h1>
+   <p class="hint">Masukkan kode kado dan nomor WhatsApp kamu yaa 🥰</p>
+   <input id="code" placeholder="Kode kado" autocomplete="off">
+   <input id="phone" type="tel" placeholder="Nomor HP kamu" autocomplete="tel">
+   <button class="main-btn" id="openBtn">BUKA KADO 🎁</button>
+   <p class="error" id="error"></p>
+ </div>
+</section>
+
+<section id="choiceScreen" class="screen">
+ <div class="card">
+   <div class="confetti">♡ ✦ ♡ ✦ ♡</div>
+   <div class="emoji">🎀</div>
+   <h1>Pilih kadonya 💗</h1>
+   <p class="hint">Pilih satu aja yaa, Mimi 🤭</p>
+   <div class="choices">
+     <button class="choice" data-choice="Mau Robux">1. Mau Robux</button>
+     <button class="choice" data-choice="Mau 50K">2. Mau 50K</button>
+     <button class="choice" data-choice="Mau sama Pipi Poreper 💗">3. Mau sama Pipi Poreper</button>
+   </div>
+   <div class="confetti">✦ ♡ ✦</div>
+ </div>
+</section>
+
+<section id="endScreen" class="screen">
+ <div class="card">
+   <div class="big">💗</div>
+   <div class="confetti">✨ ♡ ✨</div>
+   <h1>Yeayyy! 🎀</h1>
+   <p class="hint" id="resultText"></p>
+   <button class="main-btn" id="waBtn">KIRIM PILIHAN KE WHATSAPP 💬</button>
+   <p class="tiny">WhatsApp akan terbuka dengan pesan yang sudah disiapkan.</p>
+ </div>
+</section>
+
+<script>
+const WA="6281239771784";
+const screens=[...document.querySelectorAll(".screen")];
+const show=id=>{screens.forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")};
+
+document.getElementById("giftBtn").onclick=()=>show("formScreen");
+
+document.getElementById("openBtn").onclick=()=>{
+ const code=document.getElementById("code").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const err=document.getElementById("error");
+ if(code!=="28082024"){err.textContent="Kode kadonya salah 😭 Coba lagi yaa.";return}
+ if(phone.length<8){err.textContent="Nomor HP-nya isi dulu yaa 💗";return}
+ err.textContent="";
+ show("choiceScreen");
+};
+
+let choice="";
+document.querySelectorAll(".choice").forEach(b=>{
+ b.onclick=()=>{
+  heartBurst();
+  choice=b.dataset.choice;
+  document.getElementById("resultText").innerHTML="Mimi memilih: <b>"+choice+"</b> 💗<br><br>Siap dikirim ke Wildan 🤭";
+  show("endScreen");
+ };
+});
+
+document.getElementById("waBtn").onclick=()=>{
+ const phone=document.getElementById("phone").value.trim();
+ const msg=`Hai Wildan 💗
+
+Mimi sudah membuka kadonya 🎁
+Nomor Mimi: ${phone}
+Pilihan kado Mimi: ${choice}
+
+🤭💗`;
+ location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+};
+</script>
+
+<script>
+function heartBurst() {
+  const burst = document.createElement('div');
+  burst.className = 'heart-burst';
+  document.body.appendChild(burst);
+
+  const hearts = ['♡','♡','♡','♡','♡','♡','♡'];
+  const count = 30;
+
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement('span');
+    heart.className = 'burst-heart';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+    const angle = (Math.PI * 2 * i / count) + (Math.random() - .5) * .25;
+    const distance = 120 + Math.random() * 230;
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
+    const rotation = (Math.random() - .5) * 90;
+
+    heart.style.setProperty('--x', `${x}px`);
+    heart.style.setProperty('--y', `${y}px`);
+    heart.style.setProperty('--r', `${rotation}deg`);
+    heart.style.animationDelay = `${Math.random() * .12}s`;
+    heart.style.fontSize = `${16 + Math.random() * 14}px`;
+
+    burst.appendChild(heart);
+  }
+
+  setTimeout(() => burst.remove(), 1500);
+}
+</script>
+
+</body>
+</html>
